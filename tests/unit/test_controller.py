@@ -70,7 +70,7 @@ def test_display_search_results_pretty_short(export_format):
 
 
 @pytest.mark.parametrize(
-    "export_format", ["markdown", "json", "xml", "yaml", "fancy", "dates"]
+    "export_format", ["markdown", "json", "xml", "yaml", "fancy", "dates", "html"]
 )
 @mock.patch("jrnl.plugins.get_exporter")
 @mock.patch("builtins.print")

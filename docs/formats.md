@@ -122,6 +122,82 @@ You may see boxed messages like "2 entries found" when using these formats, but
 those messages are written to `stderr` instead of `stdout`, and won't be piped when
 using the `|` operator.
 
+### HTML
+
+``` sh
+jrnl --format html
+```
+
+This outputs your journal as a single, complete web page that you can open in any
+browser, print, or share. Everything the page needs, including its style sheet, is
+embedded in the page, so it does not depend on the network or on any other file. It
+also follows the light or dark mode of your browser.
+
+Like the markdown format, entries are grouped by date (first by year, then by month).
+Each entry shows its date, its title and its body: blank lines in the body start a new
+paragraph and single line breaks are kept. Tags are highlighted, starred entries get a
+star (★), and a list of the tags used in the exported entries, with the number of
+entries that use each one, is added at the end of the page.
+
+Everything you wrote in your entries is shown exactly as you wrote it. For example, a
+`<b>` in an entry is displayed as text instead of making the text bold, and a
+`<script>` in an entry will never run. The page also tells the browser not to run
+scripts or load anything from outside the page. Markdown written inside an entry is not
+rendered; it is shown as plain text.
+
+To save the page, prefer `--file` over redirecting the output with `>`, for example
+`jrnl --format html --file my_journal.html`. The page declares that it is encoded in
+UTF-8 and `--file` always writes it that way, no matter how your terminal is set up.
+
+If the `--file` argument is a directory, every entry is written to a page of its own
+(see [Exporting to directories](#exporting-to-directories)):
+
+``` sh
+jrnl --format html --file my_site/
+```
+
+**Example output** (the style sheet embedded in the page is left out here):
+``` html
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'">
+<title>jrnl - default</title>
+<style>
+...
+</style>
+</head>
+<body>
+<main>
+<h1>2020</h1>
+<h2>June</h2>
+<article>
+<h3><time datetime="2020-06-28T18:22">2020-06-28 18:22</time> This is the first sample entry</h3>
+<p>This is the sample body text of the first sample entry.</p>
+</article>
+<h2>July</h2>
+<article>
+<h3><time datetime="2020-07-01T20:00">2020-07-01 20:00</time> This is the second sample entry <span class="star" role="img" aria-label="Starred" title="Starred">&#9733;</span></h3>
+<p>This is the sample body text of the second sample entry, but this one has a <span class="tag">@tag</span>.</p>
+</article>
+<article>
+<h3><time datetime="2020-07-02T09:00">2020-07-02 09:00</time> This is the third sample entry</h3>
+<p>This is the sample body text of the third sample entry.</p>
+</article>
+<section class="tags">
+<h1>Tags</h1>
+<ul>
+<li><span class="tag">@tag</span> <span class="count">1</span></li>
+</ul>
+</section>
+</main>
+</body>
+</html>
+```
+
 ### JSON
 
 ``` sh

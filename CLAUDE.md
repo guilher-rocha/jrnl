@@ -74,7 +74,7 @@ Factory: `open_journal()` in `jrnl/journals/__init__.py` selects type from confi
 
 ### Plugins (`jrnl/plugins/`)
 
-Exporters: Text, Markdown, JSON, YAML, XML, Fancy, Tags, Dates, Calendar Heatmap. One importer: JRNL (native format). Plugin lookup via `get_exporter(format)` / `get_importer(format)`.
+Exporters: Text, Markdown, HTML, JSON, YAML, XML, Fancy, Tags, Dates, Calendar Heatmap. One importer: JRNL (native format). Plugin lookup via `get_exporter(format)` / `get_importer(format)`.
 
 ### Git Integration (`jrnl/git.py`)
 

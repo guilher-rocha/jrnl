@@ -677,3 +677,84 @@ Feature: Custom formats
               simple: features/journals/simple\.journal
               work: features/journals/work\.journal
             """
+
+    Scenario Outline: Exporting to HTML
+        Given we use the config "<config_file>"
+        And we use the password "test" if prompted
+        When we run "jrnl --format html"
+        Then we should get no error
+        And the output should contain "DOCTYPE html"
+        And the output should match "html>\s*$"
+        And the output should match "(?s)2020.*August.*Entry the first.*A second entry in what I hope to be a long series.*September.*The third entry finally after weeks without writing"
+        And the output should match "(?s)Tags.*@tagone.*@tagtwo.*@ipsum.*@tagthree"
+
+        Examples: configs
+        | config_file          |
+        | basic_onefile.yaml   |
+        | basic_encrypted.yaml |
+        | basic_folder.yaml    |
+        | basic_dayone.yaml    |
+
+    Scenario Outline: Exporting to HTML only exports the entries that were searched for
+        Given we use the config "<config_file>"
+        And we use the password "test" if prompted
+        When we run "jrnl -until 'August 2020' --format html"
+        Then we should get no error
+        And the output should contain "Entry the first."
+        And the output should contain "A second entry in what I hope to be a long series."
+        And the standard output should not contain "The third entry finally"
+        And the standard output should not contain "September"
+        And the standard output should not contain "@tagthree"
+
+        Examples: configs
+        | config_file          |
+        | basic_onefile.yaml   |
+        | basic_encrypted.yaml |
+        | basic_folder.yaml    |
+        | basic_dayone.yaml    |
+
+    Scenario Outline: Exporting to HTML in a directory creates one page for each entry
+        Given we use the config "<config_file>"
+        And we use the password "test" if prompted
+        And we create a cache directory
+        When we run "jrnl --format html --file {cache_dir}"
+        Then we should get no error
+        And the cache should contain the files
+            """
+            2020-08-29_entry-the-first.html
+            2020-08-31_a-second-entry-in-what-i-hope-to-be-a-long-series.html
+            2020-09-24_the-third-entry-finally-after-weeks-without-writing.html
+            """
+
+        Examples: configs
+        | config_file          |
+        | basic_onefile.yaml   |
+        | basic_encrypted.yaml |
+        | basic_folder.yaml    |
+        | basic_dayone.yaml    |
+
+    Scenario: Exporting to HTML in a single file
+        Given we use the config "basic_onefile.yaml"
+        And we create a cache directory
+        When we run "jrnl --format html --file {cache_dir}/journal.html"
+        Then we should get no error
+        And the cache should contain the files
+            """
+            journal.html
+            """
+
+    Scenario: Exporting to HTML shows what is written in entries as text
+        Given we use the config "html_export.yaml"
+        When we run "jrnl --format html"
+        Then we should get no error
+        And the output should contain "Tom &amp; Jerry &lt;b&gt;rule&lt;/b&gt;"
+        And the output should contain "&lt;script&gt;alert(1)&lt;/script&gt; and &quot;quoted&quot; text"
+        And the output should contain "5 &lt; 6 &amp;&amp; 7 &gt; 3"
+        And the standard output should not contain "script>alert"
+        And the standard output should not contain "b>rule"
+
+    Scenario: Exporting to HTML groups entries by year and month and marks starred entries
+        Given we use the config "html_export.yaml"
+        When we run "jrnl --format html"
+        Then we should get no error
+        And the output should match "(?s)2020.*October.*Tom &amp; Jerry.*&#9733;.*2021.*October.*A plain entry the next year."
